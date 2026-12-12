@@ -93,10 +93,10 @@ document.getElementById('entry').onsubmit=async e=>{
  try{
   if(!encrypted){
    message('正在下载加密的行记和插画…');
-   const response=await fetch('./journal.bin?v=e4f4a73ac8ff',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+   const response=await fetch('./journal.bin?v=bebd48534da8',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
    if(!response.ok)throw Error('download');
    const b=new Uint8Array(await response.arrayBuffer());
-   if(b.length!==2567540)throw Error('size');
+   if(b.length!==2567064)throw Error('size');
    encrypted=b;
   }
   stage='unlock';message('正在本机解密…');
