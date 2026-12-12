@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#092f3c">
+<title>家人行记</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#082e3b;color:#fff5df;font-family:"PingFang SC","Microsoft Yahei",system-ui,sans-serif}
+main{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:36px 24px;position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(178deg,#072633 4%,#124558 49%,#2e6b76 83%,#bc9273)}
+.land{position:absolute;width:100%;height:53%;left:0;bottom:0;z-index:-2;pointer-events:none}
+main:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 55%,#0927366b,transparent 65%)}
+form{width:min(382px,100%);text-align:center;margin-bottom:7vh;animation:rise 1s both}
+.crest{width:74px;color:#f8d49d;margin-bottom:14px}
+h1{font:500 clamp(38px,8vw,55px)/1.4 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:.18em;text-indent:.18em;margin:0}
+p{font-size:16px;line-height:1.6;margin:13px 0 28px;color:#e1edf0}
+.key{display:flex;align-items:center;gap:10px;border:1px solid #fff8;border-radius:10px;background:#082f3a99;color:#fffcf5;height:58px;padding:0 14px}
+.key:focus-within{border-color:#ffd79a;box-shadow:0 0 0 3px #ffd79a28}
+.key svg{width:21px;flex-shrink:0}input{font:inherit;font-size:17px;width:100%;min-width:0;outline:none;border:0;background:transparent;color:inherit}input::placeholder{color:#cadcdf;font-size:16px}button{padding:0;border:0;cursor:pointer;font:inherit;color:inherit;background:none;white-space:nowrap}
+button:focus-visible{outline:2px solid #ffdeae;outline-offset:4px}
+#reveal{font-size:14px;min-height:44px}#enter{display:block;width:100%;background:#ffdea4;color:#133a43;height:54px;border-radius:10px;letter-spacing:.12em;font-weight:600;margin-top:15px;transition:background .25s,transform .25s}
+#enter:disabled{opacity:.8}#enter:hover{background:#ffebc6;transform:translateY(-1px)}
+#status{min-height:50px;font-size:14px;color:#e1edeb;margin:13px 0 0;text-shadow:0 1px 4px #103043}
+#status.bad{color:#ffdcab}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:620px){form{margin-bottom:0}.crest{width:46px;margin-bottom:5px}h1{font-size:35px}p{margin:8px 0 15px}}
+</style>
+</head>
+<body>
+<main>
+<svg class="land" viewBox="0 0 1440 480" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#376571" d="M0 112L61 155L165 116L338 219L505 167L754 244L938 200L1070 245L1190 159L1360 180L1440 90V480H0Z"/>
+<path fill="#1c4e5b" d="M0 174L92 214L187 178L428 278L492 258L710 316L905 238L1052 308L1291 184L1380 207L1440 167V480H0Z"/>
+<path fill="#0e404e" d="M0 205L130 232L190 286L269 273L378 332L498 325L663 372L840 307L967 344L1221 271L1330 273L1440 202V480H0Z"/>
+<path fill="#0a3241" d="M0 300L110 277L220 322L341 348L448 366L721 415L952 384L1208 360L1440 269V480H0Z"/>
+<path fill="#082834" d="M0 334Q211 402 460 427Q692 467 1048 410L1312 389L1440 331V480H0Z"/>
+</svg>
+<form id="entry" autocomplete="off">
+<svg class="crest" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 36a26.4 26.4 0 1 1 52 0M3 40l17-20 12 13 9-9 20 16M20 20l-3 9 6-1 2 4M23 44l9-11 5-2 4-7M7 46c18-7 30 5 50-2M12 52c15-4 24 4 40-1M24 58h16"/><circle cx="40" cy="15" r="4.8" fill="#ffc179" stroke="none"/></svg>
+<h1>家人行记</h1>
+<p>输入家人发来的口令，翻开这趟旅程。</p>
+<div class="key">
+<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></svg>
+<input id="pass" type="password" placeholder="访问口令" aria-label="访问口令" autocomplete="off" spellcheck="false" required autocorrect="off" autocapitalize="characters">
+<button type="button" id="reveal" aria-pressed="false">显示</button>
+</div>
+<button type="submit" id="enter">打开行记</button>
+<p id="status" role="status">口令只在这台设备上用于解密。</p>
+<noscript>请用开启了 JavaScript 的浏览器打开此页。</noscript>
+</form>
+</main>
+<script>
+(() => {
+'use strict';
+function restore(buffer) {
+ const n = new DataView(buffer).getUint32(0);
+ const [source,sizes] = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,4,n)));
+ let offset = n+4;
+ const files = sizes.map(length=>{
+   const part = new Uint8Array(buffer,offset,length);
+   offset += length;
+   let s='';
+   for(let i=0;i<length;i+=8192)s+=String.fromCharCode(...part.subarray(i,i+8192));
+   return btoa(s)
+ });
+ if(offset!==buffer.byteLength)throw Error('size');
+ return source.replace(/__PACKED_ASSET_(\d+)__/g,(_,i)=>files[Number(i)]);
+}
+async function openJournal(code,bytes){
+ const raw = await crypto.subtle.importKey("raw",new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+ const k = await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes.slice(0,16),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+ const data = await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},k,bytes.subarray(28));
+ return restore(data);
+}
+const field=document.getElementById('pass'), hint=document.getElementById('status'), enter=document.getElementById('enter'), toggle=document.getElementById('reveal');
+let encrypted;
+toggle.onclick=()=>{
+ const show=field.type==='password'; field.type=show?'text':'password'; toggle.textContent=show?'隐藏':'显示';toggle.setAttribute('aria-pressed',String(show))
+};
+function message(text,bad=false){hint.textContent=text;hint.classList.toggle('bad',bad)}
+document.getElementById('entry').onsubmit=async e=>{
+ e.preventDefault();
+ if(enter.disabled)return;
+ if(!window.isSecureContext||!crypto.subtle){message('请用新版 Safari、Chrome 或 Edge 打开 HTTPS 链接。',true);return}
+ const code=field.value.trim().replace(/[\s\-‐‑–—]/g,'').toUpperCase();
+ if(!/^[A-Z2-9]{16}$/.test(code)){message('口令共 16 位，可直接粘贴，连接号可省略。',true);return}
+ enter.disabled=true;enter.textContent='正在打开…';
+ let stage='load';
+ try{
+  if(!encrypted){
+   message('正在下载加密的行记和插画…');
+   const response=await fetch('./journal.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!response.ok)throw Error('download');
+   const b=new Uint8Array(await response.arrayBuffer());
+   if(b.length!==2567540)throw Error('size');
+   encrypted=b;
+  }
+  stage='unlock';message('正在本机解密…');
+  const page=await openJournal(code,encrypted);
+  field.value='';encrypted=null;
+  document.open();document.write(page);document.close();
+ }catch(err){
+  enter.disabled=false;enter.textContent='打开行记';
+  message(stage==='load'?'行记没有下载完整，请检查网络后重试。':'未能解密，请核对口令后重试。',true);field.focus();
+ }
+};
+})();
+</script>
+</body></html>
