@@ -45,7 +45,7 @@ button:focus-visible{outline:2px solid #ffdeae;outline-offset:4px}
 <p>输入家人发来的口令，翻开这趟旅程。</p>
 <div class="key">
 <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></svg>
-<input id="pass" type="password" placeholder="访问口令" aria-label="访问口令" autocomplete="off" spellcheck="false" required autocorrect="off" autocapitalize="characters">
+<input id="pass" type="password" inputmode="numeric" placeholder="访问口令" aria-label="访问口令" autocomplete="off" spellcheck="false" required autocorrect="off" autocapitalize="off">
 <button type="button" id="reveal" aria-pressed="false">显示</button>
 </div>
 <button type="submit" id="enter">打开行记</button>
@@ -86,14 +86,14 @@ document.getElementById('entry').onsubmit=async e=>{
  e.preventDefault();
  if(enter.disabled)return;
  if(!window.isSecureContext||!crypto.subtle){message('请用新版 Safari、Chrome 或 Edge 打开 HTTPS 链接。',true);return}
- const code=field.value.trim().replace(/[\s\-‐‑–—]/g,'').toUpperCase();
- if(!/^[A-Z2-9]{16}$/.test(code)){message('口令共 16 位，可直接粘贴，连接号可省略。',true);return}
+ const code=field.value.normalize('NFKC').trim().replace(/[\s\-‐‑–—]/g,'').toUpperCase();
+ if(!code){message('请输入访问口令。',true);return}
  enter.disabled=true;enter.textContent='正在打开…';
  let stage='load';
  try{
   if(!encrypted){
    message('正在下载加密的行记和插画…');
-   const response=await fetch('./journal.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+   const response=await fetch('./journal.bin?v=e4f4a73ac8ff',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
    if(!response.ok)throw Error('download');
    const b=new Uint8Array(await response.arrayBuffer());
    if(b.length!==2567540)throw Error('size');
